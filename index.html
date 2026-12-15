@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>瀧洋康健 轉介診所網絡(示範)</title>
-<meta name="claude:search" content="瀧洋康健睡眠服務計畫的合作診所查詢頁,給診所端使用。可依距離、科別與是否有 CBCT 找出周圍的參與診所,用可拖曳縮放的定位示意圖與環域統計呈現,並查看聯絡窗口與發送轉介需求。頁面另含享睡寶服務流程、導入對象、合作團隊與認證說明,以及給醫護人員的參考知識。目前為使用虛構資料的前端示範,手機與電腦皆可使用。">
+<meta name="claude:search" content="瀧洋康健睡眠服務計畫的合作診所查詢頁,給診所端使用。可依距離、科別與是否有 CBCT 找出周圍的參與診所,用可拖曳縮放的定位示意圖與環域統計呈現,並查看聯絡窗口與發送轉介需求。頁面另含陽壓呼吸器租借購買管道、可客製口內裝置診所與呼吸道手術醫院的查詢資源,以及享睡寶服務流程、導入對象、合作團隊與認證說明,以及給醫護人員的參考知識。目前為使用虛構資料的前端示範,手機與電腦皆可使用。">
 <style>
 :root{--bg:#eef0f3;--surface:#fff;--ink:#1c2430;--muted:#5b6574;--blue:#1b5fa8;--blue-ink:#fff;--rule:#d6dbe2;--ok:#17724a;--ok-bg:#e1f3ea;--soft:#e6eef8;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -121,6 +121,8 @@ a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t t
 .gridl{stroke:var(--rule);stroke-width:1;opacity:.7}
 @media (max-width:560px){.dot text{display:none}.dot.sel text{display:inline}}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.reslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}.reslist .card{margin:0}.reslist .empty{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -133,7 +135,7 @@ a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t t
 <h1>轉介診所網絡</h1>
 <p>瀧洋康健睡眠服務計畫的參與診所。看看周圍有哪些科別的診所已加入,哪裡可以拍 CBCT,需要時直接發送轉介需求。</p>
 <span class="demo">示範原型|診所資料皆為虛構範例</span>
-</header><div class="tiles"><a class="tile" href="#flow"><b>服務流程</b><span>從拍攝到報告的五個步驟</span></a><a class="tile" href="#scope"><b>導入對象</b><span>有或沒有 CBCT 的診所怎麼參與</span></a><a class="tile" href="#osa"><b>醫護參考知識</b><span>睡眠呼吸中止症與氣道重點</span></a></div>
+</header><div class="tiles"><a class="tile" href="#flow"><b>服務流程</b><span>從拍攝到報告的五個步驟</span></a><a class="tile" href="#scope"><b>導入對象</b><span>有或沒有 CBCT 的診所怎麼參與</span></a><a class="tile" href="#cpap"><b>醫護查詢資源</b><span>呼吸器、口內裝置、手術醫院</span></a><a class="tile" href="#osa"><b>醫護參考知識</b><span>睡眠呼吸中止症與氣道重點</span></a></div>
 
 <div class="panel">
 <div class="row">
@@ -142,7 +144,7 @@ a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t t
 <button class="btn ghost" id="geo" type="button">改用目前位置</button>
 </div>
 <div class="chips" id="specs" role="group" aria-label="科別篩選"></div>
-<div class="chips"><button class="chip" id="ct" type="button" aria-pressed="false">只看可拍 CBCT</button></div>
+<div class="chips"><button class="chip" id="ct" type="button" aria-pressed="false">只看可拍 CBCT</button><button class="chip" id="ap" type="button" aria-pressed="false">只看可客製口內裝置</button></div>
 </div>
 
 <div class="panel" id="bufp"><h3 class="sub" style="margin-top:0">環域分析</h3><p class="lead" style="margin:0 0 8px">以出發點為圓心,統計三圈範圍內各科別與可拍 CBCT 的參與診所數。此表不受下方科別篩選影響。</p><div class="wrapx" id="buf"></div><p id="near" style="margin:10px 0 0;font-weight:700"></p></div>
@@ -181,7 +183,7 @@ a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t t
 <section class="view" data-v="oral" hidden><h3 class="sub">口腔結構與氣道風險</h3><ul><li>簡章列出的結構因素:顎骨發育不足、牙齒排列內縮、臉部骨架小、懸雍垂過長、下顎後縮、門牙外暴、舌頭肥大、軟顎。</li><li>兒童口呼吸可能影響下巴發育與咬合;成人嚴重磨牙可能與睡眠中的呼吸問題有關【待補文獻】。</li><li>牙科可從回診時觀察口腔結構,並利用既有 CBCT 看見氣道形態。</li></ul></section>
 <section class="view" data-v="diagnosis" hidden><h3 class="sub">如何正式診斷</h3><p>需依臨床評估與睡眠檢查(如多導睡眠檢查或居家睡眠檢測),由具資格的醫師判斷。常用指標之一是睡眠呼吸中止指數(AHI),一般分級如下,實際以最新指引為準:</p><table class="t"><tr><th>程度</th><th>AHI(每小時事件數)</th></tr><tr><td>輕度</td><td>5 以上、未滿 15</td></tr><tr><td>中度</td><td>15 至 30</td></tr><tr><td>重度</td><td>超過 30</td></tr></table></section>
 <section class="view" data-v="cbct" hidden><h3 class="sub">CBCT 氣道分析的定位與限制</h3><ul><li>可呈現氣道形態,例如體積、最狹小截面積與阻塞熱區,作為風險評估與轉介、規劃口內裝置的參考。</li><li>不能單獨診斷 OSA。影像多在清醒狀態拍攝,與睡眠時的動態氣道不完全相同。</li><li>報告需由醫師結合病史與症狀判讀。</li></ul><div class="warnbox">對病人說明請用「風險評估」「提供參考」,避免「診斷」「確診」。</div></section>
-<section class="view" data-v="referral" hidden><h3 class="sub">後續處置選項概覽</h3><ul><li>生活型態調整與體重管理。</li><li>持續性正壓呼吸器(CPAP)。</li><li>口內裝置(如下顎前移裝置,MAD):多用於部分輕中度或無法耐受 CPAP 的病人,需牙科與睡眠醫學協作。適應症【待引用指引】。</li><li>手術評估(如正顎手術):由耳鼻喉科或顎面外科等專科判斷。</li></ul><h3 class="sub">什麼情況建議轉介</h3><ul><li>症狀明顯,或報告提示氣道風險偏高。</li><li>白天嗜睡已影響駕駛或工作安全。</li><li>合併高血壓、心血管疾病等共病。</li><li>可從上方依科別與距離,找睡眠中心、耳鼻喉科或胸腔內科。</li></ul></section>
+<section class="view" data-v="referral" hidden><h3 class="sub">後續處置選項概覽</h3><ul><li>生活型態調整與體重管理。</li><li>持續性正壓呼吸器(CPAP)。</li><li>口內裝置(如下顎前移裝置,MAD):多用於部分輕中度或無法耐受 CPAP 的病人,需牙科與睡眠醫學協作。適應症【待引用指引】。</li><li>手術評估(如正顎手術):由耳鼻喉科或顎面外科等專科判斷。</li></ul><h3 class="sub">什麼情況建議轉介</h3><ul><li>症狀明顯,或報告提示氣道風險偏高。</li><li>白天嗜睡已影響駕駛或工作安全。</li><li>合併高血壓、心血管疾病等共病。</li><li>可從上方依科別與距離,找睡眠中心、耳鼻喉科或胸腔內科。</li></ul><div class="warnbox">需要查資源?<a href="#cpap">陽壓呼吸器租借與購買</a>、<a href="#appliance">可客製口內裝置的診所</a>、<a href="#surgery">可做呼吸道手術的醫院</a>。</div></section>
 <section class="view" data-v="talk" hidden><h3 class="sub">和病人溝通的要點</h3><ul><li>從「關心你的睡眠」切入,不從「要不要做檢查」開始。</li><li>白話說明,不用恐嚇式說法。</li><li>清楚告知報告是參考、費用與後續流程【待確認】。</li><li>說明影像與報告的處理方式,尊重病人同意與隱私。</li></ul><p class="lead" style="margin-top:12px">建議正式版補上的來源:台灣睡眠醫學學會資料、國際睡眠醫學學會(AASM)臨床指引、同儕審查期刊。</p></section>
 <section class="view" data-v="team" hidden><table class="t"><tr><th>單位</th><th>角色</th><th>負責內容</th></tr>
 <tr><td>瀧洋康健</td><td>「享睡寶」營運與跨域生態整合</td><td>平台營運、診間衛教素材支援、商業模式推廣、跨科轉介通路串聯</td></tr>
@@ -191,24 +193,51 @@ a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t t
 <section class="view" data-v="cert" hidden><p class="lead">依瀧洋合作簡章整理,正式版以最新文件為準。</p><div class="warnbox">認證:衛福部醫療器材製造許可與醫療器材許可證各一份(許可證字號、品名與核准範圍、有效期限【請填入並核對最新版】)。獎項:2025 AI 醫療領航大獎(新光醫院與瀧洋聯合團隊)。</div>
 
 </section>
+<section class="view" data-v="cpap" hidden><p class="lead">給醫護人員查詢的參考。下列廠商為示範用的虛構範例,正式版需由瀧洋蒐集並定期核對。</p>
+<h3 class="sub">租借與購買怎麼選</h3>
+<ul><li>租借:適合剛開始使用、還在適應,或不確定是否長期使用的病人,可先試用。維護與耗材是否包含依廠商方案而異。</li>
+<li>購買:適合已確定長期使用者。需留意保固、耗材(面罩、管路、濾材)的供應與維修管道。</li>
+<li>無論租借或購買,機型與壓力設定應由醫師依睡眠檢查結果評估,不建議病人自行購買或調整。</li>
+<li>健保給付條件與租賃相關規範【待確認最新規定】。</li></ul>
+<h3 class="sub">查詢廠商與管道</h3>
+<div class="chips" id="f-cpap" role="group" aria-label="服務方式篩選(符合任一項)"></div>
+<p class="legend">距離依「找轉介診所」頁設定的出發點計算。沒有門市的廠商不顯示距離。</p>
+<div id="res-cpap" class="reslist"></div>
+<h3 class="sub">轉介病人時可以提醒</h3>
+<ul><li>攜帶睡眠檢查報告與醫師的處置建議。</li><li>確認試用期、退租規則與費用。</li><li>詢問耗材更換週期與售後聯絡方式。</li><li>使用一段時間後回診追蹤,確認是否適應與效果。</li></ul></section>
+<section class="view" data-v="appliance" hidden><p class="lead">口內裝置(如下顎前移裝置)由牙科依病人的口腔狀況客製製作,資料與「找轉介診所」是同一份。</p>
+<ul><li>多用於部分輕中度阻塞型睡眠呼吸中止症,或無法耐受 CPAP 的病人,適應症【待引用指引】。</li>
+<li>製作前需評估牙周、牙齒與顳顎關節狀況;使用後需追蹤咬合變化與效果。</li>
+<li>開始前通常需要睡眠檢查結果與醫師評估,製作週期與費用依診所而異【待確認】。</li></ul>
+<h3 class="sub">可客製口內裝置的診所</h3>
+<div class="chips" id="f-appliance" role="group" aria-label="裝置類型篩選(符合任一項)"></div>
+<p class="legend">距離依「找轉介診所」頁設定的出發點計算。也可在該頁按「只看可客製口內裝置」,在地圖上查看位置。</p>
+<div id="res-appliance" class="reslist"></div></section>
+<section class="view" data-v="surgery" hidden><p class="lead">手術評估應由耳鼻喉科或口腔顎面外科等專科醫師,依氣道解剖與疾病嚴重度判斷,通常在其他處置不適用或效果不足時考慮【待引用指引】。醫院名單為示範用的虛構範例。</p>
+<h3 class="sub">常見手術類型(一般性介紹)</h3>
+<ul><li>懸雍垂顎咽成形術(UPPP):針對軟顎與咽部組織。</li><li>鼻腔與鼻中隔相關手術:改善鼻塞,常作為整體處置的一部分。</li><li>扁桃腺與腺樣體切除:兒童常見的考量。</li><li>正顎手術(上下顎前移):針對顱顏結構。</li><li>舌下神經刺激:僅部分醫院提供,適應症嚴格【待確認】。</li></ul>
+<h3 class="sub">查詢醫院</h3>
+<div class="chips" id="f-surgery" role="group" aria-label="手術類型篩選(符合任一項)"></div>
+<p class="legend">距離依「找轉介診所」頁設定的出發點計算。實際可做的術式請向醫院確認。</p>
+<div id="res-surgery" class="reslist"></div></section>
 <div class="note">給團隊:這是前端示範。正式版需要診所身分驗證與審核、診所自行維護資料(科別、CBCT 設備與預約方式)、地址轉座標,以及轉介需求的後端流程。轉介內容若含病人資料,須有同意與保存機制並符合《個人資料保護法》。這裡只顯示診所公開資訊。</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script>
 var C=[
-{id:1,n:"晴光牙醫診所",s:"牙科",x:24.1810,y:120.6400,a:"台中市西屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0001"},
-{id:2,n:"和悅牙醫診所",s:"牙科",x:24.1940,y:120.6700,a:"台中市北屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0002"},
+{id:1,n:"晴光牙醫診所",s:"牙科",x:24.1810,y:120.6400,a:"台中市西屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0001",ap:true,apt:["下顎前移裝置(MAD)","舌固定器"]},
+{id:2,n:"和悅牙醫診所",s:"牙科",x:24.1940,y:120.6700,a:"台中市北屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0002",ap:true,apt:["下顎前移裝置(MAD)"]},
 {id:3,n:"安歆牙醫診所",s:"牙科",x:24.1250,y:120.6600,a:"台中市南區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0003"},
 {id:4,n:"城中耳鼻喉科診所",s:"耳鼻喉科",x:24.1600,y:120.6450,a:"台中市西區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0004"},
 {id:5,n:"康禾耳鼻喉科診所",s:"耳鼻喉科",x:24.2200,y:120.6000,a:"台中市北區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0005"},
 {id:6,n:"中區睡眠醫學中心",s:"睡眠中心",x:24.1480,y:120.6760,a:"台中市中區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0006"},
 {id:7,n:"仁安胸腔內科診所",s:"胸腔內科",x:24.1700,y:120.6200,a:"台中市西屯區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0007"},
 {id:8,n:"全家家醫科診所",s:"家醫科",x:24.2050,y:120.6350,a:"台中市北屯區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0008"},
-{id:9,n:"森語牙醫診所",s:"牙科",x:24.2900,y:120.7200,a:"台中市豐原區(範例地址)",cb:true,st:"試辦中",ph:"04-0000-0009"},
+{id:9,n:"森語牙醫診所",s:"牙科",x:24.2900,y:120.7200,a:"台中市豐原區(範例地址)",cb:true,st:"試辦中",ph:"04-0000-0009",ap:true,apt:["下顎前移裝置(MAD)"]},
 {id:10,n:"享睡寶服務中心(中科據點)",s:"服務中心",x:24.2100,y:120.6050,a:"台中市中科(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0010"}
 ];
 var SPECS=["牙科","耳鼻喉科","睡眠中心","胸腔內科","家醫科","服務中心"];
-var me={x:C[0].x,y:C[0].y},pick={},ctOn=false,hl=null;
+var me={x:C[0].x,y:C[0].y},pick={},ctOn=false,apOn=false,hl=null;
 function $(i){return document.getElementById(i)}
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
 function km(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
@@ -216,12 +245,35 @@ function km(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2
 C.filter(function(c){return c.s==="牙科"}).forEach(function(c){var o=document.createElement("option");o.value=c.id;o.textContent=c.n+"(範例)";$("me").appendChild(o)});
 SPECS.forEach(function(s){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=s;b.setAttribute("aria-pressed","false");b.onclick=function(){pick[s]=!pick[s];b.setAttribute("aria-pressed",!!pick[s]);draw()};$("specs").appendChild(b)});
 $("ct").onclick=function(){ctOn=!ctOn;this.setAttribute("aria-pressed",ctOn);draw()};
+$("ap").onclick=function(){apOn=!apOn;this.setAttribute("aria-pressed",apOn);draw()};
 $("rings").onchange=function(){needFit=true;draw()};
 $("me").onchange=function(){if(this.value==="custom")return;var c=C.filter(function(k){return k.id==this.value},this)[0];me={x:c.x,y:c.y};needFit=true;draw()};
 $("geo").onclick=function(){
 if(!navigator.geolocation){toast("這個瀏覽器不支援定位,請從清單選擇診所");return}
 navigator.geolocation.getCurrentPosition(function(p){me={x:p.coords.latitude,y:p.coords.longitude};toast("已改用目前位置");setCustom();needFit=true;draw()},function(){toast("無法取得位置,請允許定位或從清單選擇診所")},{timeout:8000})};
 
+var RES=[
+{t:"cpap",n:"康呼吸照護",tags:["租借","購買","試用"],area:"台中市西屯區(範例地址)|宅配至中部",x:24.1760,y:120.6290,ph:"04-0000-0101",note:"提供門市試戴與宅配。耗材與售後方式【待確認】"},
+{t:"cpap",n:"順息醫材行",tags:["購買","租借"],area:"台中市北區(範例地址)",x:24.1640,y:120.6800,ph:"04-0000-0102",note:"門市服務。是否提供試用【待確認】"},
+{t:"cpap",n:"氣暢呼吸器租賃",tags:["租借"],area:"全台宅配,無門市",x:null,y:null,ph:"0800-000-103",note:"線上預約,郵寄收件。退租流程【待確認】"},
+{t:"cpap",n:"中區睡眠中心合作廠商",tags:["租借","試用"],area:"台中市中區(範例地址)|院內洽詢",x:24.1480,y:120.6760,ph:"04-0000-0104",note:"與睡眠中心合作的院內窗口【待確認】"},
+{t:"surgery",n:"台中範例醫院 耳鼻喉部",tags:["懸雍垂顎咽成形術","鼻腔與鼻中隔手術","扁桃腺與腺樣體切除"],area:"台中市西區(範例地址)",x:24.1550,y:120.6500,ph:"04-0000-0201",note:"門診時段與評估流程【待確認】"},
+{t:"surgery",n:"中區範例醫學中心 口腔顎面外科",tags:["正顎手術"],area:"台中市北屯區(範例地址)",x:24.2000,y:120.6900,ph:"04-0000-0202",note:"需先由牙科或睡眠中心轉介【待確認】"},
+{t:"surgery",n:"北屯範例醫院 耳鼻喉部與睡眠中心",tags:["懸雍垂顎咽成形術","舌下神經刺激"],area:"台中市北屯區(範例地址)",x:24.2150,y:120.6600,ph:"04-0000-0203",note:"舌下神經刺激是否提供、適應症【待確認】"}
+];
+var RP={cpap:{},appliance:{},surgery:{}};
+function resItems(t){
+if(t==="appliance")return C.filter(function(c){return c.ap}).map(function(c){return{n:c.n,sub:c.a,tags:c.apt,ex:[c.cb?"可拍 CBCT":"",c.st].filter(Boolean),note:"製作週期與費用【待確認】",x:c.x,y:c.y,ph:c.ph}});
+return RES.filter(function(r){return r.t===t}).map(function(r){return{n:r.n,sub:r.area,tags:r.tags,ex:[],note:r.note||"",x:r.x,y:r.y,ph:r.ph}})}
+function buildRF(t){var box=$("f-"+t),tags=[];if(!box)return;resItems(t).forEach(function(i){i.tags.forEach(function(x){if(tags.indexOf(x)<0)tags.push(x)})});
+tags.forEach(function(x){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=x;b.setAttribute("aria-pressed","false");b.onclick=function(){RP[t][x]=!RP[t][x];b.setAttribute("aria-pressed",!!RP[t][x]);renderRes(t)};box.appendChild(b)})}
+function renderRes(t){var box=$("res-"+t);if(!box)return;var pk=RP[t],any=Object.keys(pk).some(function(k){return pk[k]});
+var l=resItems(t).map(function(i){i.d=i.x==null?null:km(me.x,me.y,i.x,i.y);return i}).filter(function(i){return!any||i.tags.some(function(x){return pk[x]})});
+l.sort(function(a,b){return(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)});
+var h="";l.forEach(function(i){h+='<div class="card"><div class="top"><h3>'+i.n+'(範例)</h3>'+(i.d==null?'':'<span class="dist">'+i.d.toFixed(1)+' 公里</span>')+'</div><div class="meta">'+i.sub+'</div><div class="badges">'+i.tags.map(function(x){return'<span class="b">'+x+'</span>'}).join("")+i.ex.map(function(x){return'<span class="b no">'+x+'</span>'}).join("")+'</div>'+(i.note?'<p class="meta" style="margin:8px 0 0">'+i.note+'</p>':'')+'<div class="act"><button class="btn" type="button" data-ph="'+i.ph+'">聯絡 '+i.ph+'</button>'+(i.x==null?'':'<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+me.x+','+me.y+'&destination='+i.x+','+i.y+'">Google 地圖路線</a>')+'</div></div>'});
+box.innerHTML=h||'<div class="empty">沒有符合條件的項目。取消部分篩選再試試。</div>';
+box.querySelectorAll("button[data-ph]").forEach(function(b){b.onclick=function(){toast("電話 "+b.dataset.ph+"(範例號碼)")}})}
+["cpap","appliance","surgery"].forEach(buildRF);
 var VW={k:1,vx:0,vy:0},needFit=true,moved=false,LAST=null,MW=0,MH=0;
 function setCustom(){var o=$("me").querySelector('option[value="custom"]');if(!o){o=document.createElement("option");o.value="custom";o.textContent="自訂位置(在地圖上點選)";$("me").appendChild(o)}$("me").value="custom"}
 function proj(c){return{x:(c.y-me.y)*111*Math.cos(me.x*Math.PI/180),y:(c.x-me.x)*111}}
@@ -238,7 +290,7 @@ for(var y=y0;y<=y1;y+=st)s+='<line class="gridl" x1="0" y1="'+Y(y)+'" x2="'+W+'"
 for(var i=rg.length-1;i>=0;i--)s+='<circle class="zone" cx="'+X(0)+'" cy="'+Y(0)+'" r="'+(rg[i]*k).toFixed(1)+'"/>';
 rg.forEach(function(v){var rr=v*k;s+='<circle class="ring" fill="none" cx="'+X(0)+'" cy="'+Y(0)+'" r="'+rr.toFixed(1)+'"/><text class="lbl" x="'+X(0)+'" y="'+(+Y(0)-rr-5).toFixed(1)+'" text-anchor="middle">'+v+' 公里</text>'});
 var any=Object.keys(pick).some(function(q){return pick[q]});
-C.forEach(function(c){var d=km(me.x,me.y,c.x,c.y);if(d<0.05||(ctOn&&!c.cb)||(any&&!pick[c.s]))return;var q=proj(c),sel=hl===c.id;
+C.forEach(function(c){var d=km(me.x,me.y,c.x,c.y);if(d<0.05||(ctOn&&!c.cb)||(apOn&&!c.ap)||(any&&!pick[c.s]))return;var q=proj(c),sel=hl===c.id;
 s+='<g class="dot'+(c.cb?" has":"")+(sel?" sel":"")+'" tabindex="0" role="button" aria-label="'+c.n+' '+d.toFixed(1)+'公里" data-id="'+c.id+'" style="opacity:'+(d>R?".55":"1")+'"><circle cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="'+(sel?12:9)+'" style="stroke-width:'+(sel?5:3)+'px"/><text class="lbl" x="'+(+X(q.x)+14)+'" y="'+(+Y(q.y)+4)+'">'+c.n.replace(/\(.*\)/,"")+'</text><title>'+c.n+'</title></g>'});
 s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><circle class="me" cx="'+X(0)+'" cy="'+Y(0)+'" r="4.5"/><text class="lbl" x="'+(+X(0)+13)+'" y="'+(+Y(0)-10)+'" style="font-weight:700">出發點</text>';
 var ns=[0.5,1,2,5,10,20,50,100],nb=ns[0];ns.forEach(function(n){if(n*k<=140)nb=n});
@@ -267,11 +319,11 @@ window.addEventListener("resize",function(){if(LAST)renderMap(LAST.rg,LAST.R)});
 function draw(){
 var rg=$("rings").value.split(",").map(Number),R=rg[2],any=Object.keys(pick).some(function(k){return pick[k]});
 var all=C.map(function(c){return{c:c,d:km(me.x,me.y,c.x,c.y)}}).filter(function(o){return o.d>=0.05&&o.d<=R});
-var r=all.filter(function(o){return(!ctOn||o.c.cb)&&(!any||pick[o.c.s])}).sort(function(a,b){return a.d-b.d});
+var r=all.filter(function(o){return(!ctOn||o.c.cb)&&(!apOn||o.c.ap)&&(!any||pick[o.c.s])}).sort(function(a,b){return a.d-b.d});
 var nc=r.filter(function(o){return o.c.cb}).length;
 $("sum").textContent=R+" 公里內有 "+r.length+" 間符合條件的參與診所,其中 "+nc+" 間可拍 CBCT";
 var h="",g="https://www.google.com/maps/";
-r.forEach(function(o){var c=o.c;h+='<div class="card'+(hl===c.id?" hl":"")+'" id="c'+c.id+'"><div class="top"><h3>'+c.n+'(範例)</h3><span class="dist">'+o.d.toFixed(1)+' 公里</span></div><div class="meta">'+c.a+'</div><div class="badges"><span class="b">'+c.s+'</span><span class="b '+(c.cb?"ok":"no")+'">'+(c.cb?"可拍 CBCT":"無 CBCT")+'</span><span class="b">'+c.st+'</span></div><div class="act"><button class="btn" data-t="r" data-n="'+c.n+'" type="button">發送轉介需求</button><a class="btn ghost" target="_blank" rel="noopener" href="'+g+'dir/?api=1&origin='+me.x+','+me.y+'&destination='+c.x+','+c.y+'">Google 地圖路線</a><button class="btn ghost" data-t="p" data-n="'+c.ph+'" type="button">聯絡窗口 '+c.ph+'</button></div></div>'});
+r.forEach(function(o){var c=o.c;h+='<div class="card'+(hl===c.id?" hl":"")+'" id="c'+c.id+'"><div class="top"><h3>'+c.n+'(範例)</h3><span class="dist">'+o.d.toFixed(1)+' 公里</span></div><div class="meta">'+c.a+'</div><div class="badges"><span class="b">'+c.s+'</span><span class="b '+(c.cb?"ok":"no")+'">'+(c.cb?"可拍 CBCT":"無 CBCT")+'</span><span class="b">'+c.st+'</span>'+(c.ap?'<span class="b ok">可客製口內裝置</span>':'')+'</div><div class="act"><button class="btn" data-t="r" data-n="'+c.n+'" type="button">發送轉介需求</button><a class="btn ghost" target="_blank" rel="noopener" href="'+g+'dir/?api=1&origin='+me.x+','+me.y+'&destination='+c.x+','+c.y+'">Google 地圖路線</a><button class="btn ghost" data-t="p" data-n="'+c.ph+'" type="button">聯絡窗口 '+c.ph+'</button></div></div>'});
 $("list").innerHTML=h||'<div class="empty">這個範圍內沒有符合條件的診所。試著換較大的環域或取消篩選。</div>';
 $("list").querySelectorAll("button").forEach(function(b){b.onclick=function(){toast(b.dataset.t==="r"?"將開啟給「"+b.dataset.n+"」的轉介表單【待串接】":"電話 "+b.dataset.n+"(範例號碼)")}});
 /* buffer analysis */
@@ -286,7 +338,7 @@ renderMap(rg,R);
 }
 draw();
 
-var MENU=[{id:"find",t:"找轉介診所"},{g:"服務介紹",c:[{id:"flow",t:"享睡寶服務流程"},{id:"scope",t:"導入對象"},{id:"compare",t:"與傳統檢測差異"}]},{g:"醫護參考知識",c:[{id:"osa",t:"認識睡眠呼吸中止症"},{id:"oral",t:"口腔結構與氣道"},{id:"diagnosis",t:"如何正式診斷"},{id:"cbct",t:"CBCT 氣道分析的定位"},{id:"referral",t:"處置選項與轉介"},{id:"talk",t:"和病人溝通"}]},{g:"關於瀧洋",c:[{id:"team",t:"合作團隊"},{id:"cert",t:"認證與獎項"}]}];
+var MENU=[{id:"find",t:"找轉介診所"},{g:"服務介紹",c:[{id:"flow",t:"享睡寶服務流程"},{id:"scope",t:"導入對象"},{id:"compare",t:"與傳統檢測差異"}]},{g:"醫護參考知識",c:[{id:"osa",t:"認識睡眠呼吸中止症"},{id:"oral",t:"口腔結構與氣道"},{id:"diagnosis",t:"如何正式診斷"},{id:"cbct",t:"CBCT 氣道分析的定位"},{id:"referral",t:"處置選項與轉介"},{id:"talk",t:"和病人溝通"}]},{g:"醫護查詢資源",c:[{id:"cpap",t:"陽壓呼吸器租借與購買"},{id:"appliance",t:"可客製口內裝置的診所"},{id:"surgery",t:"可做呼吸道手術的醫院"}]},{g:"關於瀧洋",c:[{id:"team",t:"合作團隊"},{id:"cert",t:"認證與獎項"}]}];
 var LEAF=[],PAR={};MENU.forEach(function(m){if(m.id){LEAF.push(m)}else{m.c.forEach(function(c){LEAF.push(c);PAR[c.id]=m.g})}});
 var html="";
 MENU.forEach(function(m,i){if(m.id){html+='<div class="top"><a href="#'+m.id+'">'+m.t+'</a></div>'}else{html+='<button class="gb" type="button" aria-expanded="false" aria-controls="g'+i+'">'+m.g+'</button><ul id="g'+i+'" hidden>'+m.c.map(function(c){return'<li><a href="#'+c.id+'">'+c.t+'</a></li>'}).join("")+'</ul>'}});
@@ -307,7 +359,7 @@ document.querySelectorAll(".view").forEach(function(v){v.hidden=v.dataset.v!==id
 document.querySelectorAll(".drawer a").forEach(function(a){if(a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 document.querySelectorAll(".gb").forEach(function(b){var u=document.getElementById(b.getAttribute("aria-controls")),has=!!u.querySelector('[aria-current="page"]');if(has){b.setAttribute("aria-expanded","true");u.hidden=false}});
 document.title=(id==="find"?"":l.t+"|")+"瀧洋康健 轉介診所網絡(示範)";
-if(id==="find")draw();setMenu(false);window.scrollTo(0,0);var t=document.querySelector('.view[data-v="'+id+'"] .vt');if(t&&document.activeElement!==document.body){t.focus({preventScroll:true})}}
+if(id==="find")draw();if(typeof renderRes==="function")renderRes(id);setMenu(false);window.scrollTo(0,0);var t=document.querySelector('.view[data-v="'+id+'"] .vt');if(t&&document.activeElement!==document.body){t.focus({preventScroll:true})}}
 window.addEventListener("hashchange",route);route();
 </script>
 </body>
