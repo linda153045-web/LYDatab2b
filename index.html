@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>瀧洋康健 轉介診所網絡(示範)</title>
+<meta name="claude:search" content="瀧洋康健睡眠服務計畫的合作診所查詢頁,給診所端使用。可依距離、科別與是否有 CBCT 找出周圍的參與診所,用可拖曳縮放的定位示意圖與環域統計呈現,並查看聯絡窗口與發送轉介需求。頁面另含享睡寶服務流程、導入對象、合作團隊與認證說明,以及給醫護人員的參考知識。目前為使用虛構資料的前端示範,手機與電腦皆可使用。">
+<style>
+:root{--bg:#eef0f3;--surface:#fff;--ink:#1c2430;--muted:#5b6574;--blue:#1b5fa8;--blue-ink:#fff;--rule:#d6dbe2;--ok:#17724a;--ok-bg:#e1f3ea;--soft:#e6eef8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121820;--surface:#1a222d;--ink:#e8ecf2;--muted:#9aa6b6;--blue:#6aa7e8;--blue-ink:#0e1d2c;--rule:#2d3947;--ok:#74d6a3;--ok-bg:#16352a;--soft:#223247;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121820;--surface:#1a222d;--ink:#e8ecf2;--muted:#9aa6b6;--blue:#6aa7e8;--blue-ink:#0e1d2c;--rule:#2d3947;--ok:#74d6a3;--ok-bg:#16352a;--soft:#223247;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 48px}
+header{padding:20px 0 14px}
+h1{margin:0 0 6px;font-size:clamp(26px,5vw,36px);line-height:1.25;color:var(--blue)}
+header p{margin:0;color:var(--muted);max-width:38em}
+.demo{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--rule);border-radius:99px;font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);flex:1 1 200px}
+select,input[type=range]{font:inherit;color:var(--ink)}
+select{padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:700}
+.chip[aria-pressed="true"]::before{content:"✓ "}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:var(--blue-ink)}
+.btn.ghost{background:var(--soft);color:var(--blue)}
+.sum{margin:14px 2px;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:16px;align-items:start}
+.map{position:sticky;top:12px}
+svg{width:100%;height:auto;display:block}
+.ring{fill:none;stroke:var(--rule);stroke-dasharray:4 4}
+.dot{cursor:pointer}
+.dot circle{stroke:var(--blue);stroke-width:2.5}
+.dot.has circle{fill:var(--blue)}
+.dot:not(.has) circle{fill:var(--surface)}
+.dot:focus-visible circle{stroke-width:5}
+.me{fill:var(--ink)}
+.legend{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.card.hl{outline:3px solid var(--blue)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{margin:0;font-size:17px}
+.dist{font-weight:700;color:var(--blue);white-space:nowrap}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.b{font-size:13px;padding:2px 9px;border-radius:5px;background:var(--soft);color:var(--ink)}
+.b.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.b.no{background:transparent;border:1px solid var(--rule);color:var(--muted)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--rule);border-radius:12px}
+.note{margin-top:22px;padding:14px 16px;border-left:4px solid var(--blue);background:var(--surface);font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:90%;display:none}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px!important}.jump a{color:var(--blue);font-weight:700}
+h2.s{font-size:22px;margin:34px 0 6px}.lead{color:var(--muted);margin:0 0 14px}
+ol.flow{list-style:none;padding:0;margin:0;counter-reset:st}
+ol.flow li{counter-increment:st;display:grid;grid-template-columns:36px 1fr;gap:12px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+ol.flow li::before{content:counter(st);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--blue-ink);font-weight:700}
+ol.flow h3{margin:0 0 2px;font-size:17px}ol.flow p{margin:0;color:var(--muted);font-size:15px}
+.who{display:inline-block;margin-top:6px;font-size:13px;padding:2px 9px;border-radius:5px;background:var(--soft)}
+details{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:700}summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+details ul{margin:10px 0 0;padding-left:20px}details li,details p{margin:4px 0;font-size:15px}
+.warnbox{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0 0;font-size:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}table.t th,table.t td{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+@media (max-width:760px){.layout{grid-template-columns:1fr}.map{position:static}}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:25}
+.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--rule)}
+.site .in{max-width:1020px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 16px}
+.menu-btn{width:44px;height:44px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.menu-btn:focus-visible,.x:focus-visible,.drawer a:focus-visible,.gb:focus-visible,.tile:focus-visible,.pager a:focus-visible,.brand:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.brand{font-weight:800;color:var(--blue);font-size:18px;text-decoration:none;line-height:1.25}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.scrim{position:fixed;inset:0;background:rgba(10,16,24,.5);z-index:28;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);background:var(--surface);z-index:30;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+.open .drawer{transform:none;visibility:visible;transition:transform .25s}
+.open .scrim{opacity:1;visibility:visible;transition:opacity .2s}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.x{border:0;background:var(--soft);color:var(--ink);width:40px;height:40px;border-radius:10px;font-size:16px;cursor:pointer}
+.drawer a,.gb{display:block;width:100%;text-align:left;padding:12px 12px;border-radius:10px;font:inherit;color:var(--ink);text-decoration:none;border:0;background:none;cursor:pointer}
+.gb{display:flex;justify-content:space-between;font-weight:700}
+.gb::after{content:"＋";color:var(--muted)}.gb[aria-expanded="true"]::after{content:"－"}
+.drawer ul{list-style:none;margin:0 0 4px 14px;padding:0 0 0 10px;border-left:2px solid var(--rule)}
+.drawer ul[hidden]{display:none}
+.drawer a[aria-current="page"]{background:var(--soft);color:var(--blue);font-weight:700}
+.drawer .top a{font-weight:700}
+.crumb{margin:6px 0 4px;font-size:14px;color:var(--muted)}
+.crumb a{color:var(--blue)}
+.vt{margin:0 0 14px;font-size:clamp(24px,5vw,32px);line-height:1.25}
+.vt:focus{outline:none}
+.sub{font-size:19px;margin:22px 0 6px}
+.view p,.view li{max-width:44em}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 20px}
+.tile{display:block;padding:16px;border-radius:12px;background:var(--surface);border:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.tile b{display:block;color:var(--blue);font-size:17px}.tile span{color:var(--muted);font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--rule)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--blue);text-decoration:none;font-weight:700}
+.pager a.n{text-align:right}.pager small{display:block;color:var(--muted);font-weight:500}
+@media (max-width:700px){.tiles{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+a.btn{text-decoration:none;display:inline-block}.wrapx{overflow-x:auto}table.t td,table.t th{white-space:nowrap}
+
+.mapbox{position:relative}
+#svg{width:100%;display:block;background:var(--surface);border:1px solid var(--rule);border-radius:12px;touch-action:none;cursor:grab;user-select:none}
+#svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.mctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.mctl .wide{width:auto;font-size:13px;padding:0 10px}
+.mctl button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.layout{display:block}.map{position:static;margin-bottom:14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+#list .card{margin:0}#list .empty{grid-column:1/-1}
+#svg .zone{fill:var(--blue);fill-opacity:.05}
+#svg .ring{stroke:var(--blue);stroke-dasharray:6 5;opacity:.85}
+.gridl{stroke:var(--rule);stroke-width:1;opacity:.7}
+@media (max-width:560px){.dot text{display:none}.dot.sel text{display:inline}}
+.lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+
+<div class="site"><div class="in"><button class="menu-btn" id="mb" type="button" aria-expanded="false" aria-controls="drawer" aria-label="開啟選單"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><a class="brand" href="#find">瀧洋康健<small>睡眠服務計畫|轉介診所網絡</small></a></div></div>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="網站選單"><div class="dh"><b>選單</b><button class="x" id="mx" type="button" aria-label="關閉選單">✕</button></div><div id="menu"></div></nav>
+<main class="wrap" id="main">
+<section class="view" data-v="find" hidden><header>
+<h1>轉介診所網絡</h1>
+<p>瀧洋康健睡眠服務計畫的參與診所。看看周圍有哪些科別的診所已加入,哪裡可以拍 CBCT,需要時直接發送轉介需求。</p>
+<span class="demo">示範原型|診所資料皆為虛構範例</span>
+</header><div class="tiles"><a class="tile" href="#flow"><b>服務流程</b><span>從拍攝到報告的五個步驟</span></a><a class="tile" href="#scope"><b>導入對象</b><span>有或沒有 CBCT 的診所怎麼參與</span></a><a class="tile" href="#osa"><b>醫護參考知識</b><span>睡眠呼吸中止症與氣道重點</span></a></div>
+
+<div class="panel">
+<div class="row">
+<label class="f">我的診所(出發點)<select id="me"></select></label>
+<label class="f"><span>環域距離(由近到遠三圈)</span><select id="rings" aria-label="環域距離"><option value="3,5,10">3、5、10 公里</option><option value="1,3,5">1、3、5 公里</option><option value="5,10,20">5、10、20 公里</option></select></label>
+<button class="btn ghost" id="geo" type="button">改用目前位置</button>
+</div>
+<div class="chips" id="specs" role="group" aria-label="科別篩選"></div>
+<div class="chips"><button class="chip" id="ct" type="button" aria-pressed="false">只看可拍 CBCT</button></div>
+</div>
+
+<div class="panel" id="bufp"><h3 class="sub" style="margin-top:0">環域分析</h3><p class="lead" style="margin:0 0 8px">以出發點為圓心,統計三圈範圍內各科別與可拍 CBCT 的參與診所數。此表不受下方科別篩選影響。</p><div class="wrapx" id="buf"></div><p id="near" style="margin:10px 0 0;font-weight:700"></p></div>
+<div class="sum" id="sum" aria-live="polite"></div>
+<div class="layout">
+<div class="panel map"><div class="mapbox"><svg id="svg" tabindex="0" role="application" aria-label="診所定位示意圖。方向鍵平移,加減鍵縮放,點空白處設定出發點"></svg><div class="mctl"><button type="button" id="zi" aria-label="放大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" class="wide" id="zr">回到出發點</button></div></div>
+<p class="legend">實心圓:可拍 CBCT|空心圓:不可拍|虛線圈:環域範圍(淡色代表圈外診所)。拖曳平移,滾輪或右下按鈕縮放,點空白處可把出發點移到該處。這是定位示意圖,沒有道路與行政區底圖,實際位置請用診所卡片的 Google 地圖連結。</p></div>
+<div id="list"></div>
+</div>
+
+</section>
+<section class="view" data-v="flow" hidden><p class="lead">依瀧洋合作簡章整理。時間與細節為簡章所載,實際以合作約定為準。</p>
+<ol class="flow">
+<li><div><h3>至牙科拍攝 CT</h3><p>診所向病人說明並取得同意後,於具備 CBCT 的診所拍攝。</p><span class="who">誰做:診所醫師、助理</span></div></li>
+<li><div><h3>影像採集與上傳</h3><p>影像上傳至瀧洋雲端整合平台。傳輸加密與去識別化方式【待確認】。</p><span class="who">誰做:診所助理</span></div></li>
+<li><div><h3>電腦系統判讀</h3><p>平台以 OPZ AI 雲端影像與流體力學分析技術,依空氣通過狹窄氣道會產生壓力差與流速變化的原理,解析氣道結構。</p><span class="who">誰做:瀧洋平台自動進行</span></div></li>
+<li><div><h3>報告產出</h3><p>產出報告內容含上呼吸道體積、最狹小截面積,以及阻塞熱區的 3D 彩色氣道熱力圖。</p><span class="who">誰做:瀧洋</span></div></li>
+<li><div><h3>臨床說明</h3><p>診所醫師收到報告後向病人說明,並進行後續衛教、轉介,或呼吸器、口內裝置(如下顎前移裝置)、手術等處置建議。</p><span class="who">誰做:診所醫師</span></div></li>
+</ol>
+<div class="warnbox">責任劃分:平台報告提供氣道風險評估參考,臨床判斷、處置與轉診決定由診所醫師負責。合約責任條款【待確認】。</div>
+</section>
+<section class="view" data-v="compare" hidden><table class="t"><tr><th>比較項目</th><th>傳統睡眠呼吸檢測</th><th>享睡寶服務計畫(依簡章)</th></tr>
+<tr><td>地點</td><td>大醫院的睡眠中心</td><td>基層牙科診所</td></tr>
+<tr><td>等待時間</td><td>簡章載明排隊約 3 至 6 個月</td><td>拍攝快速、產出快速</td></tr>
+<tr><td>受檢負擔</td><td>需適應環境、全身貼監測電線</td><td>以 CT 影像分析,不需貼電線</td></tr>
+<tr><td>定位</td><td>正式睡眠檢查</td><td>氣道風險評估與轉介參考,不取代睡眠檢查</td></tr></table>
+
+</section>
+<section class="view" data-v="scope" hidden><div class="card"><h3>具備 CBCT 的診所</h3><p class="meta" style="margin:6px 0 0">只需訂閱 AI 軟體服務,拍攝後上傳雲端即可取得 3D 氣道報告,作為評估與製作口內裝置的客觀參考,不必添購新機器。</p></div>
+<div class="card"><h3>沒有 CBCT 的小型診所</h3><p class="meta" style="margin:6px 0 0">有兩種做法:轉介病人到上方網絡中可拍 CBCT 的合作診所;報告直接回傳原診所,不需自行投資設備,病人可回原診所領取報告。</p></div>
+<div class="card"><h3>跨科轉介資源</h3><p class="meta" style="margin:6px 0 0">平台串聯呼吸照護廠商、耳鼻喉科與睡眠中心,診所與其他院所可雙向轉介,從上方網絡即可依科別與距離尋找。</p></div>
+<p class="lead" style="margin-top:12px">對診所的價值:活化既有 CBCT 設備、把服務延伸到睡眠健康,並以預防的角度建立醫病信任。服務項目與收費方式依合作約定【待確認】。</p>
+
+</section>
+<section class="view" data-v="osa" hidden><p class="lead">給診所醫護人員的簡要背景。內容為一般性整理,臨床決策請依專業指引與醫師判斷,正式版需附完整來源。</p><h3 class="sub">什麼是阻塞型睡眠呼吸中止症(OSA)</h3><p>睡眠時上呼吸道反覆塌陷或變窄,造成呼吸變淺或中斷、睡眠片段化。病人常整晚睡滿時數,白天仍覺得疲倦。</p><h3 class="sub">常見症狀與風險因子</h3><ul><li>症狀:打鼾、被觀察到呼吸暫停、白天嗜睡、晨起頭痛、口乾、夜尿、注意力下降。症狀只是提示,不能直接當診斷。</li><li>風險因子:肥胖、年齡增加、顱顏與氣道結構特徵、鼻塞等。</li><li>與高血壓、心血管疾病等的關聯【待補:引用學會或期刊來源】。</li></ul></section>
+<section class="view" data-v="oral" hidden><h3 class="sub">口腔結構與氣道風險</h3><ul><li>簡章列出的結構因素:顎骨發育不足、牙齒排列內縮、臉部骨架小、懸雍垂過長、下顎後縮、門牙外暴、舌頭肥大、軟顎。</li><li>兒童口呼吸可能影響下巴發育與咬合;成人嚴重磨牙可能與睡眠中的呼吸問題有關【待補文獻】。</li><li>牙科可從回診時觀察口腔結構,並利用既有 CBCT 看見氣道形態。</li></ul></section>
+<section class="view" data-v="diagnosis" hidden><h3 class="sub">如何正式診斷</h3><p>需依臨床評估與睡眠檢查(如多導睡眠檢查或居家睡眠檢測),由具資格的醫師判斷。常用指標之一是睡眠呼吸中止指數(AHI),一般分級如下,實際以最新指引為準:</p><table class="t"><tr><th>程度</th><th>AHI(每小時事件數)</th></tr><tr><td>輕度</td><td>5 以上、未滿 15</td></tr><tr><td>中度</td><td>15 至 30</td></tr><tr><td>重度</td><td>超過 30</td></tr></table></section>
+<section class="view" data-v="cbct" hidden><h3 class="sub">CBCT 氣道分析的定位與限制</h3><ul><li>可呈現氣道形態,例如體積、最狹小截面積與阻塞熱區,作為風險評估與轉介、規劃口內裝置的參考。</li><li>不能單獨診斷 OSA。影像多在清醒狀態拍攝,與睡眠時的動態氣道不完全相同。</li><li>報告需由醫師結合病史與症狀判讀。</li></ul><div class="warnbox">對病人說明請用「風險評估」「提供參考」,避免「診斷」「確診」。</div></section>
+<section class="view" data-v="referral" hidden><h3 class="sub">後續處置選項概覽</h3><ul><li>生活型態調整與體重管理。</li><li>持續性正壓呼吸器(CPAP)。</li><li>口內裝置(如下顎前移裝置,MAD):多用於部分輕中度或無法耐受 CPAP 的病人,需牙科與睡眠醫學協作。適應症【待引用指引】。</li><li>手術評估(如正顎手術):由耳鼻喉科或顎面外科等專科判斷。</li></ul><h3 class="sub">什麼情況建議轉介</h3><ul><li>症狀明顯,或報告提示氣道風險偏高。</li><li>白天嗜睡已影響駕駛或工作安全。</li><li>合併高血壓、心血管疾病等共病。</li><li>可從上方依科別與距離,找睡眠中心、耳鼻喉科或胸腔內科。</li></ul></section>
+<section class="view" data-v="talk" hidden><h3 class="sub">和病人溝通的要點</h3><ul><li>從「關心你的睡眠」切入,不從「要不要做檢查」開始。</li><li>白話說明,不用恐嚇式說法。</li><li>清楚告知報告是參考、費用與後續流程【待確認】。</li><li>說明影像與報告的處理方式,尊重病人同意與隱私。</li></ul><p class="lead" style="margin-top:12px">建議正式版補上的來源:台灣睡眠醫學學會資料、國際睡眠醫學學會(AASM)臨床指引、同儕審查期刊。</p></section>
+<section class="view" data-v="team" hidden><table class="t"><tr><th>單位</th><th>角色</th><th>負責內容</th></tr>
+<tr><td>瀧洋康健</td><td>「享睡寶」營運與跨域生態整合</td><td>平台營運、診間衛教素材支援、商業模式推廣、跨科轉介通路串聯</td></tr>
+<tr><td>太晹科技</td><td>AI 軟體技術與演算法研發</td><td>OPZ AI 3D 氣道分析技術、雲端運算維護與系統升級</td></tr>
+<tr><td>梃富公司</td><td>醫療設備與硬體通路整合</td><td>軟硬體整合支援、診所端導入培訓與售後技術服務</td></tr></table>
+</section>
+<section class="view" data-v="cert" hidden><p class="lead">依瀧洋合作簡章整理,正式版以最新文件為準。</p><div class="warnbox">認證:衛福部醫療器材製造許可與醫療器材許可證各一份(許可證字號、品名與核准範圍、有效期限【請填入並核對最新版】)。獎項:2025 AI 醫療領航大獎(新光醫院與瀧洋聯合團隊)。</div>
+
+</section>
+<div class="note">給團隊:這是前端示範。正式版需要診所身分驗證與審核、診所自行維護資料(科別、CBCT 設備與預約方式)、地址轉座標,以及轉介需求的後端流程。轉介內容若含病人資料,須有同意與保存機制並符合《個人資料保護法》。這裡只顯示診所公開資訊。</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var C=[
+{id:1,n:"晴光牙醫診所",s:"牙科",x:24.1810,y:120.6400,a:"台中市西屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0001"},
+{id:2,n:"和悅牙醫診所",s:"牙科",x:24.1940,y:120.6700,a:"台中市北屯區(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0002"},
+{id:3,n:"安歆牙醫診所",s:"牙科",x:24.1250,y:120.6600,a:"台中市南區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0003"},
+{id:4,n:"城中耳鼻喉科診所",s:"耳鼻喉科",x:24.1600,y:120.6450,a:"台中市西區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0004"},
+{id:5,n:"康禾耳鼻喉科診所",s:"耳鼻喉科",x:24.2200,y:120.6000,a:"台中市北區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0005"},
+{id:6,n:"中區睡眠醫學中心",s:"睡眠中心",x:24.1480,y:120.6760,a:"台中市中區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0006"},
+{id:7,n:"仁安胸腔內科診所",s:"胸腔內科",x:24.1700,y:120.6200,a:"台中市西屯區(範例地址)",cb:false,st:"試辦中",ph:"04-0000-0007"},
+{id:8,n:"全家家醫科診所",s:"家醫科",x:24.2050,y:120.6350,a:"台中市北屯區(範例地址)",cb:false,st:"正式合作",ph:"04-0000-0008"},
+{id:9,n:"森語牙醫診所",s:"牙科",x:24.2900,y:120.7200,a:"台中市豐原區(範例地址)",cb:true,st:"試辦中",ph:"04-0000-0009"},
+{id:10,n:"享睡寶服務中心(中科據點)",s:"服務中心",x:24.2100,y:120.6050,a:"台中市中科(範例地址)",cb:true,st:"正式合作",ph:"04-0000-0010"}
+];
+var SPECS=["牙科","耳鼻喉科","睡眠中心","胸腔內科","家醫科","服務中心"];
+var me={x:C[0].x,y:C[0].y},pick={},ctOn=false,hl=null;
+function $(i){return document.getElementById(i)}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
+function km(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+
+C.filter(function(c){return c.s==="牙科"}).forEach(function(c){var o=document.createElement("option");o.value=c.id;o.textContent=c.n+"(範例)";$("me").appendChild(o)});
+SPECS.forEach(function(s){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=s;b.setAttribute("aria-pressed","false");b.onclick=function(){pick[s]=!pick[s];b.setAttribute("aria-pressed",!!pick[s]);draw()};$("specs").appendChild(b)});
+$("ct").onclick=function(){ctOn=!ctOn;this.setAttribute("aria-pressed",ctOn);draw()};
+$("rings").onchange=function(){needFit=true;draw()};
+$("me").onchange=function(){if(this.value==="custom")return;var c=C.filter(function(k){return k.id==this.value},this)[0];me={x:c.x,y:c.y};needFit=true;draw()};
+$("geo").onclick=function(){
+if(!navigator.geolocation){toast("這個瀏覽器不支援定位,請從清單選擇診所");return}
+navigator.geolocation.getCurrentPosition(function(p){me={x:p.coords.latitude,y:p.coords.longitude};toast("已改用目前位置");setCustom();needFit=true;draw()},function(){toast("無法取得位置,請允許定位或從清單選擇診所")},{timeout:8000})};
+
+var VW={k:1,vx:0,vy:0},needFit=true,moved=false,LAST=null,MW=0,MH=0;
+function setCustom(){var o=$("me").querySelector('option[value="custom"]');if(!o){o=document.createElement("option");o.value="custom";o.textContent="自訂位置(在地圖上點選)";$("me").appendChild(o)}$("me").value="custom"}
+function proj(c){return{x:(c.y-me.y)*111*Math.cos(me.x*Math.PI/180),y:(c.x-me.x)*111}}
+function renderMap(rg,R){
+var svg=$("svg"),W=svg.clientWidth;if(W<50)return;
+var H=Math.round(Math.max(300,Math.min(480,W<560?W*1.05:W*0.72)));MW=W;MH=H;LAST={rg:rg,R:R};
+svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);
+if(needFit){VW.k=(Math.min(W,H)/2-26)/R;VW.vx=VW.vy=0;needFit=false}
+var k=VW.k,X=function(x){return(W/2+(x-VW.vx)*k).toFixed(1)},Y=function(y){return(H/2-(y-VW.vy)*k).toFixed(1)},s="";
+var steps=[0.5,1,2,5,10,20,50,100],st=100;for(var i=0;i<steps.length;i++){if(steps[i]*k>=70){st=steps[i];break}}
+var x0=Math.floor((VW.vx-W/2/k)/st)*st,x1=VW.vx+W/2/k,y0=Math.floor((VW.vy-H/2/k)/st)*st,y1=VW.vy+H/2/k;
+for(var x=x0;x<=x1;x+=st)s+='<line class="gridl" x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'"/>';
+for(var y=y0;y<=y1;y+=st)s+='<line class="gridl" x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'"/>';
+for(var i=rg.length-1;i>=0;i--)s+='<circle class="zone" cx="'+X(0)+'" cy="'+Y(0)+'" r="'+(rg[i]*k).toFixed(1)+'"/>';
+rg.forEach(function(v){var rr=v*k;s+='<circle class="ring" fill="none" cx="'+X(0)+'" cy="'+Y(0)+'" r="'+rr.toFixed(1)+'"/><text class="lbl" x="'+X(0)+'" y="'+(+Y(0)-rr-5).toFixed(1)+'" text-anchor="middle">'+v+' 公里</text>'});
+var any=Object.keys(pick).some(function(q){return pick[q]});
+C.forEach(function(c){var d=km(me.x,me.y,c.x,c.y);if(d<0.05||(ctOn&&!c.cb)||(any&&!pick[c.s]))return;var q=proj(c),sel=hl===c.id;
+s+='<g class="dot'+(c.cb?" has":"")+(sel?" sel":"")+'" tabindex="0" role="button" aria-label="'+c.n+' '+d.toFixed(1)+'公里" data-id="'+c.id+'" style="opacity:'+(d>R?".55":"1")+'"><circle cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="'+(sel?12:9)+'" style="stroke-width:'+(sel?5:3)+'px"/><text class="lbl" x="'+(+X(q.x)+14)+'" y="'+(+Y(q.y)+4)+'">'+c.n.replace(/\(.*\)/,"")+'</text><title>'+c.n+'</title></g>'});
+s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><circle class="me" cx="'+X(0)+'" cy="'+Y(0)+'" r="4.5"/><text class="lbl" x="'+(+X(0)+13)+'" y="'+(+Y(0)-10)+'" style="font-weight:700">出發點</text>';
+var ns=[0.5,1,2,5,10,20,50,100],nb=ns[0];ns.forEach(function(n){if(n*k<=140)nb=n});
+s+='<g><path d="M14 '+(H-16)+'h'+(nb*k).toFixed(1)+'M14 '+(H-21)+'v10M'+(14+nb*k).toFixed(1)+' '+(H-21)+'v10" stroke="var(--ink)" stroke-width="2" fill="none"/><text class="lbl" x="14" y="'+(H-26)+'">'+nb+' 公里</text></g>';
+s+='<g><path d="M'+(W-28)+' 22l7 20-7-5-7 5z" fill="var(--ink)"/><text class="lbl" x="'+(W-28)+'" y="16" text-anchor="middle">北</text></g>';
+svg.innerHTML=s}
+function zoomAt(f,px,py){var k0=VW.k,k1=Math.max(2,Math.min(400,k0*f)),wx=VW.vx+(px-MW/2)/k0,wy=VW.vy-(py-MH/2)/k0;VW.k=k1;VW.vx=wx-(px-MW/2)/k1;VW.vy=wy+(py-MH/2)/k1;if(LAST)renderMap(LAST.rg,LAST.R)}
+function pickClinic(id){hl=id;draw();var e=$("c"+id);if(e)e.scrollIntoView({block:"center",behavior:"smooth"});else{var c=C.filter(function(x){return x.id===id})[0];toast(c.n+",距離 "+km(me.x,me.y,c.x,c.y).toFixed(1)+" 公里(超出目前環域)")}}
+(function(){var svg=$("svg");
+svg.addEventListener("pointerdown",function(e){if(e.button>0)return;var sx=e.clientX,sy=e.clientY,vx=VW.vx,vy=VW.vy;moved=false;
+function mv(ev){var dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=true;VW.vx=vx-dx/VW.k;VW.vy=vy+dy/VW.k;if(LAST)renderMap(LAST.rg,LAST.R)}
+function up(){window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);setTimeout(function(){moved=false},0)}
+window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
+svg.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest(".dot");if(g){pickClinic(+g.dataset.id);return}if(moved)return;
+var r=svg.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,wx=VW.vx+(px-MW/2)/VW.k,wy=VW.vy-(py-MH/2)/VW.k;
+me={x:me.x+wy/111,y:me.y+wx/(111*Math.cos(me.x*Math.PI/180))};VW.vx-=wx;VW.vy-=wy;setCustom();draw()});
+svg.addEventListener("wheel",function(e){e.preventDefault();var r=svg.getBoundingClientRect();zoomAt(e.deltaY<0?1.25:0.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+svg.addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest(".dot");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickClinic(+g.dataset.id);return}
+var m={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[e.key];
+if(m){e.preventDefault();VW.vx+=m[0]/VW.k;VW.vy-=m[1]/VW.k;renderMap(LAST.rg,LAST.R)}
+else if(e.key==="+"||e.key==="="){e.preventDefault();zoomAt(1.25,MW/2,MH/2)}else if(e.key==="-"){e.preventDefault();zoomAt(0.8,MW/2,MH/2)}});
+$("zi").onclick=function(){zoomAt(1.4,MW/2,MH/2)};$("zo").onclick=function(){zoomAt(1/1.4,MW/2,MH/2)};
+$("zr").onclick=function(){needFit=true;draw()};
+window.addEventListener("resize",function(){if(LAST)renderMap(LAST.rg,LAST.R)});
+})();
+function draw(){
+var rg=$("rings").value.split(",").map(Number),R=rg[2],any=Object.keys(pick).some(function(k){return pick[k]});
+var all=C.map(function(c){return{c:c,d:km(me.x,me.y,c.x,c.y)}}).filter(function(o){return o.d>=0.05&&o.d<=R});
+var r=all.filter(function(o){return(!ctOn||o.c.cb)&&(!any||pick[o.c.s])}).sort(function(a,b){return a.d-b.d});
+var nc=r.filter(function(o){return o.c.cb}).length;
+$("sum").textContent=R+" 公里內有 "+r.length+" 間符合條件的參與診所,其中 "+nc+" 間可拍 CBCT";
+var h="",g="https://www.google.com/maps/";
+r.forEach(function(o){var c=o.c;h+='<div class="card'+(hl===c.id?" hl":"")+'" id="c'+c.id+'"><div class="top"><h3>'+c.n+'(範例)</h3><span class="dist">'+o.d.toFixed(1)+' 公里</span></div><div class="meta">'+c.a+'</div><div class="badges"><span class="b">'+c.s+'</span><span class="b '+(c.cb?"ok":"no")+'">'+(c.cb?"可拍 CBCT":"無 CBCT")+'</span><span class="b">'+c.st+'</span></div><div class="act"><button class="btn" data-t="r" data-n="'+c.n+'" type="button">發送轉介需求</button><a class="btn ghost" target="_blank" rel="noopener" href="'+g+'dir/?api=1&origin='+me.x+','+me.y+'&destination='+c.x+','+c.y+'">Google 地圖路線</a><button class="btn ghost" data-t="p" data-n="'+c.ph+'" type="button">聯絡窗口 '+c.ph+'</button></div></div>'});
+$("list").innerHTML=h||'<div class="empty">這個範圍內沒有符合條件的診所。試著換較大的環域或取消篩選。</div>';
+$("list").querySelectorAll("button").forEach(function(b){b.onclick=function(){toast(b.dataset.t==="r"?"將開啟給「"+b.dataset.n+"」的轉介表單【待串接】":"電話 "+b.dataset.n+"(範例號碼)")}});
+/* buffer analysis */
+var bands=[[0,rg[0]],[rg[0],rg[1]],[rg[1],rg[2]]],t='<table class="t"><tr><th>環域</th><th>診所數</th><th>可拍 CBCT</th>'+SPECS.map(function(x){return'<th>'+x+'</th>'}).join("")+'</tr>';
+function row(lab,list,strong){var cb=list.filter(function(o){return o.c.cb}).length;return'<tr'+(strong?' style="font-weight:700"':'')+'><td>'+lab+'</td><td>'+list.length+'</td><td>'+cb+'</td>'+SPECS.map(function(x){return'<td>'+list.filter(function(o){return o.c.s===x}).length+'</td>'}).join("")+'</tr>'}
+bands.forEach(function(bd){t+=row((bd[0]?bd[0]+" 至 ":"0 至 ")+bd[1]+" 公里",all.filter(function(o){return o.d>bd[0]&&o.d<=bd[1]||(bd[0]===0&&o.d<=bd[1])}),false)});
+t+=row("累計 0 至 "+R+" 公里",all,true)+'</table>';
+$("buf").innerHTML=t;
+var cbs=C.map(function(c){return{c:c,d:km(me.x,me.y,c.x,c.y)}}).filter(function(o){return o.c.cb&&o.d>=0.05}).sort(function(a,b){return a.d-b.d})[0];
+$("near").textContent=cbs?"最近的可拍 CBCT 診所:"+cbs.c.n+"(範例),約 "+cbs.d.toFixed(1)+" 公里":"目前資料中沒有其他可拍 CBCT 的診所";
+renderMap(rg,R);
+}
+draw();
+
+var MENU=[{id:"find",t:"找轉介診所"},{g:"服務介紹",c:[{id:"flow",t:"享睡寶服務流程"},{id:"scope",t:"導入對象"},{id:"compare",t:"與傳統檢測差異"}]},{g:"醫護參考知識",c:[{id:"osa",t:"認識睡眠呼吸中止症"},{id:"oral",t:"口腔結構與氣道"},{id:"diagnosis",t:"如何正式診斷"},{id:"cbct",t:"CBCT 氣道分析的定位"},{id:"referral",t:"處置選項與轉介"},{id:"talk",t:"和病人溝通"}]},{g:"關於瀧洋",c:[{id:"team",t:"合作團隊"},{id:"cert",t:"認證與獎項"}]}];
+var LEAF=[],PAR={};MENU.forEach(function(m){if(m.id){LEAF.push(m)}else{m.c.forEach(function(c){LEAF.push(c);PAR[c.id]=m.g})}});
+var html="";
+MENU.forEach(function(m,i){if(m.id){html+='<div class="top"><a href="#'+m.id+'">'+m.t+'</a></div>'}else{html+='<button class="gb" type="button" aria-expanded="false" aria-controls="g'+i+'">'+m.g+'</button><ul id="g'+i+'" hidden>'+m.c.map(function(c){return'<li><a href="#'+c.id+'">'+c.t+'</a></li>'}).join("")+'</ul>'}});
+document.getElementById("menu").innerHTML=html;
+document.querySelectorAll(".gb").forEach(function(b){b.onclick=function(){var u=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",!o);u.hidden=o}});
+function setMenu(o){document.body.classList.toggle("open",o);document.getElementById("mb").setAttribute("aria-expanded",o);if(o){document.getElementById("mx").focus()}else if(document.activeElement&&document.getElementById("drawer").contains(document.activeElement)){document.getElementById("mb").focus()}}
+document.getElementById("mb").onclick=function(){setMenu(!document.body.classList.contains("open"))};
+document.getElementById("mx").onclick=function(){setMenu(false)};
+document.getElementById("scrim").onclick=function(){setMenu(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("open"))setMenu(false)});
+document.querySelectorAll(".view").forEach(function(v){var id=v.dataset.v,l=LEAF.filter(function(x){return x.id===id})[0],i=LEAF.indexOf(l);if(id==="find")return;
+var h=document.createElement("div");h.innerHTML='<p class="crumb"><a href="#find">首頁</a> / '+(PAR[id]?PAR[id]+' / ':'')+l.t+'</p><h2 class="vt" tabindex="-1">'+l.t+'</h2>';
+while(h.lastChild)v.insertBefore(h.lastChild,v.firstChild);
+var pg='<div class="pager">'+(i>0?'<a href="#'+LEAF[i-1].id+'"><small>上一頁</small>'+LEAF[i-1].t+'</a>':'<span></span>')+(i<LEAF.length-1?'<a class="n" href="#'+LEAF[i+1].id+'"><small>下一頁</small>'+LEAF[i+1].t+'</a>':'')+'</div>';
+v.insertAdjacentHTML("beforeend",pg)});
+function route(){var id=location.hash.slice(1);var l=LEAF.filter(function(x){return x.id===id})[0];if(!l){id="find";l=LEAF[0]}
+document.querySelectorAll(".view").forEach(function(v){v.hidden=v.dataset.v!==id});
+document.querySelectorAll(".drawer a").forEach(function(a){if(a.getAttribute("href")==="#"+id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+document.querySelectorAll(".gb").forEach(function(b){var u=document.getElementById(b.getAttribute("aria-controls")),has=!!u.querySelector('[aria-current="page"]');if(has){b.setAttribute("aria-expanded","true");u.hidden=false}});
+document.title=(id==="find"?"":l.t+"|")+"瀧洋康健 轉介診所網絡(示範)";
+if(id==="find")draw();setMenu(false);window.scrollTo(0,0);var t=document.querySelector('.view[data-v="'+id+'"] .vt');if(t&&document.activeElement!==document.body){t.focus({preventScroll:true})}}
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
